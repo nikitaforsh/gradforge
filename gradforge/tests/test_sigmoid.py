@@ -19,7 +19,7 @@ def test_binary():
     for e in range(100):
         linear_pred = model(x)
         pred        = probs(linear_pred)
-        loss_pred   = loss([pred, Tensor([[0], [1]])])
+        loss_pred   = loss(pred, Tensor([[0], [1]]))
 
         optimizer.zero_grad(model.params)
         engine.backward(loss_pred)

@@ -9,7 +9,7 @@ from gradforge.autograd import StandardEngine
 from gradforge.core import Tensor
 from gradforge.optimizers import SGD
 from gradforge.training.layers import Linear
-
+from gradforge.training.loss import MSE
 #tracemalloc.start()
 
 def test_train():
@@ -22,10 +22,12 @@ def test_train():
     assert x.data.shape == y.data.shape 
     engine = StandardEngine()
     optimizer = SGD(learning_rate=1e-3)
+    loss_fn = MSE()
     for epoch in range(10000):
         y_pred  = model(x)
-        error   = y - y_pred
-        loss    = error ** 2
+        # error   = y - y_pred
+        # loss    = error ** 2
+        loss = loss_fn(y, y_pred)
 
         optimizer.zero_grad(model.params)
         engine.backward(loss)
