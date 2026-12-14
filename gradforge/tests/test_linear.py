@@ -10,6 +10,8 @@ from gradforge.core import Tensor
 from gradforge.optimizers import SGD
 from gradforge.training.layers import Linear
 from gradforge.training.loss import MSE
+from gradforge.training.models import Sequential
+
 #tracemalloc.start()
 
 def test_train():
@@ -17,24 +19,22 @@ def test_train():
 
     x       = Tensor([[4], [8], [9]])
     y       = Tensor([[8], [16], [18]])
-    #test    = Tensor([[40], [60]])
-    model = Linear(1, 1) 
+    test    = Tensor([[40], [60]])
     assert x.data.shape == y.data.shape 
     engine = StandardEngine()
     optimizer = SGD(learning_rate=1e-3)
-    loss_fn = MSE()
+    model = Sequential(
+        Linear(1, 1),
+        loss=MSE()
+    )
     for epoch in range(10000):
-        y_pred  = model(x)
-        # error   = y - y_pred
-        # loss    = error ** 2
-        loss = loss_fn(y, y_pred)
-
+        loss = model.calculate_loss(x, y)
         optimizer.zero_grad(model.params)
         engine.backward(loss)
         optimizer.step(model.params)
 
-    #print(test.data @ model.w.data)
-
+    print(model.predict(test))
+    
     #after = tracemalloc.take_snapshot()
  
 
