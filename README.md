@@ -2,35 +2,32 @@
 
 # GradForge
 
-### Build and understand machine-learning workflows from tensors to gradients.
+### A small NumPy-first library for building and inspecting machine-learning models.
 
 [![PyPI](https://img.shields.io/pypi/v/gradforge.svg?style=for-the-badge&logo=pypi&logoColor=white)](https://pypi.org/project/gradforge/)
 [![Python](https://img.shields.io/pypi/pyversions/gradforge.svg?style=for-the-badge&logo=python&logoColor=white)](https://pypi.org/project/gradforge/)
 [![License](https://img.shields.io/github/license/nikitaforsh/gradforge?style=for-the-badge)](LICENSE.txt)
 [![Tests](https://img.shields.io/github/actions/workflow/status/nikitaforsh/gradforge/pytest_ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=tests)](https://github.com/nikitaforsh/gradforge/actions/workflows/pytest_ci.yml)
 
-**A small, customizable, NumPy-first ML library for learning how models, autograd, losses, and optimizers fit together.**
-
-[Quick start](#quick-start) · [Learning path](#your-first-learning-path) · [API](#core-api) · [Examples](#examples) · [Roadmap](#roadmap)
+[Quick start](#quick-start) · [API](#core-api) · [Examples](#examples) · [Roadmap](#roadmap)
 
 </div>
 
 ---
 
-## Why GradForge?
+## About
 
-GradForge is designed as an educational workbench—not a black box. It keeps the pieces visible so you can inspect tensors, compose a model, calculate a loss, backpropagate gradients, and update parameters in plain Python.
+GradForge provides tensors, automatic differentiation, layers, losses, and optimizers for small machine-learning projects. Its Python API keeps the training steps visible, so you can inspect how predictions, gradients, and parameter updates are calculated.
 
-- **Tensor-based autograd** for constructing and differentiating expressions
-- **Composable layers** such as `Linear` and `Sigmoid`
-- **Sequential models** with configurable losses
-- **Training primitives** including `StandardEngine`, `SGD`, MSE, and binary cross-entropy
-- **NumPy backend** for an approachable CPU workflow
-- **Optional CUDA support** through the `cuda` dependency extra
-- **Metrics, preprocessing, and callback helpers** for reproducible experiments
+- Tensor-based automatic differentiation
+- Layers including `Linear` and `Sigmoid`
+- Sequential models and configurable losses
+- `StandardEngine`, `SGD`, MSE, and binary cross-entropy
+- NumPy backend, with optional CUDA support
+- Metrics, preprocessing, and callbacks
 
 > [!NOTE]
-> GradForge is an active research and learning project. APIs and behavior may change as the library is developed.
+> GradForge is an active research and learning project. APIs may change.
 
 ## Install
 
@@ -40,13 +37,13 @@ Requires Python 3.11 or newer.
 pip install gradforge
 ```
 
-For a CUDA-oriented environment, install the optional extra:
+For the optional CUDA extra:
 
 ```bash
 pip install "gradforge[cuda]"
 ```
 
-To build from source:
+To install from source:
 
 ```bash
 git clone https://github.com/nikitaforsh/gradforge.git
@@ -56,7 +53,7 @@ python -m pip install -e .
 
 ## Quick start
 
-Train a linear model to learn the relationship `y = 2x`:
+This example trains a linear model to fit `y = 2x`:
 
 ```python
 from gradforge.autograd import StandardEngine
@@ -67,10 +64,8 @@ from gradforge.training.layers import Linear
 from gradforge.training.loss import MSE
 from gradforge.training.models import Sequential
 
-# Use NumPy for this CPU example.
 BackendManager.set_backend(NumpyBackend())
 
-# Data: y = 2x
 x = Tensor([[4], [8], [9]])
 y = Tensor([[8], [16], [18]])
 
@@ -83,7 +78,6 @@ optimizer = SGD(learning_rate=1e-3)
 
 for epoch in range(10_000):
     loss = model.calculate_loss(x, y)
-
     optimizer.zero_grad(model.params)
     engine.backward(loss)
     optimizer.step(model.params)
@@ -92,30 +86,13 @@ predictions = model.predict(Tensor([[40], [60], [100]])).data
 print(predictions)
 ```
 
-Expected outputs will be close to:
+The predictions should be close to:
 
 ```text
 [[80], [120], [200]]
 ```
 
-## Your first learning path
-
-A useful GradForge workflow has five steps:
-
-1. **Prepare the data** — create `Tensor` inputs and targets.
-2. **Build the model** — connect layers with `Sequential`.
-3. **Choose a loss** — use `MSE` for regression or `BinaryCrossentropy` for binary targets.
-4. **Train manually** — reset gradients, run backward, then update parameters.
-5. **Measure and iterate** — compare predictions with metrics and change the model or learning rate.
-
-```python
-loss = model.calculate_loss(x, y)
-optimizer.zero_grad(model.params)
-engine.backward(loss)
-optimizer.step(model.params)
-```
-
-This loop is intentionally explicit. You can instrument each step and learn exactly what an ML framework does under the hood.
+The training loop has four steps: calculate the loss, clear old gradients, backpropagate, and update the parameters.
 
 ## Core API
 
@@ -128,17 +105,16 @@ This loop is intentionally explicit. You can instrument each step and learn exac
 | `MSE` | Mean squared error loss | `from gradforge.training.loss import MSE` |
 | `BinaryCrossentropy` | Binary classification loss | `from gradforge.training.loss import BinaryCrossentropy` |
 | `StandardEngine` | Backpropagates gradients through the graph | `from gradforge.autograd import StandardEngine` |
-| `SGD` | Stochastic-gradient-descent parameter updates | `from gradforge.optimizers import SGD` |
+| `SGD` | Stochastic gradient descent | `from gradforge.optimizers import SGD` |
 | `NumpyBackend` | CPU/NumPy backend | `from gradforge.backend import NumpyBackend` |
-| `metrics` | MSE, RMSE, and MAE helpers | `from gradforge.metrics import metrics` |
+| `metrics` | MSE, RMSE, and MAE functions | `from gradforge.metrics import metrics` |
 | `preprocessing` | Normalize and denormalize arrays | `from gradforge.data.preprocessing import preprocessing` |
 
 ## Examples
 
-### Build a neural-network-shaped model
+### Build a model
 
 ```python
-from gradforge.autograd import StandardEngine
 from gradforge.training.layers import Linear, Sigmoid
 from gradforge.training.loss import BinaryCrossentropy
 from gradforge.training.models import Sequential
@@ -154,58 +130,30 @@ model = Sequential(
 print(model.params)
 ```
 
-### Measure predictions
+### Calculate metrics
 
 ```python
 from gradforge.metrics import metrics
 
-# NumPy arrays or backend-compatible arrays are accepted.
 mse = metrics.mse([8, 16, 18], [7.8, 15.9, 18.2])
 rmse = metrics.rmse([8, 16, 18], [7.8, 15.9, 18.2])
 mae = metrics.mae([8, 16, 18], [7.8, 15.9, 18.2])
 ```
 
-## Build your own workflow
-
-A typical experimental script should keep these concerns separate:
-
-```text
-config.py       -> learning rate, epochs, and backend settings
-prepare.py      -> data loading, normalization, and splits
-model.py        -> layers and loss configuration
-train.py        -> gradient reset, backward pass, and optimizer step
-evaluate.py     -> metrics and prediction checks
-```
-
-Suggested experiments:
-
-- Change the learning rate and compare convergence.
-- Add or remove `Linear` layers.
-- Compare `MSE` with binary cross-entropy on a suitable target.
-- Normalize inputs and then denormalize predictions.
-- Swap backend adapters to evaluate portability.
-- Log epoch and loss values before introducing an early-stopping rule.
-
 ## Roadmap
 
-The repository is still maturing. `Trainer`, `Adam`, and the base `Model` abstraction contain TODOs, while callbacks and some activation/backend methods are under development.
+Some parts of the library are still in development. `Trainer`, `Adam`, and the base `Model` have TODOs. Callback support and some activation and backend methods are also incomplete.
 
-Priority areas:
-
-- [ ] Complete the high-level `Trainer`
-- [ ] Implement the `Adam` optimizer
+- [ ] Complete `Trainer`
+- [ ] Implement `Adam`
 - [ ] Finish callback integration
-- [ ] Improve activation and backend coverage
-- [ ] Add more complete training and preprocessing examples
-- [ ] Expand test and documentation coverage
+- [ ] Add activation and backend support
+- [ ] Add training and preprocessing examples
+- [ ] Expand tests and documentation
 
-## Community
+## Contributing
 
-Issues and pull requests are welcome. Before submitting a change:
-
-1. Add or update a focused test.
-2. Run the relevant test suite.
-3. Describe the learning outcome or user-facing behavior that changed.
+Issues and pull requests are welcome. Add or update tests for changes and run the relevant test suite.
 
 Join the project community on Telegram: [Insane Machines](https://t.me/insane_machines)
 
