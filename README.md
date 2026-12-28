@@ -59,9 +59,9 @@ python -m pip install -e .
 Train a linear model to learn the relationship `y = 2x`:
 
 ```python
+from gradforge.autograd import StandardEngine
 from gradforge.core import Tensor
 from gradforge.optimizers import SGD
-from gradforge.autograd import StandardEngine
 from gradforge.backend import BackendManager, NumpyBackend
 from gradforge.training.layers import Linear
 from gradforge.training.loss import MSE
@@ -135,23 +135,10 @@ This loop is intentionally explicit. You can instrument each step and learn exac
 
 ## Examples
 
-### Normalize a dataset
-
-```python
-from gradforge.core import Tensor
-from gradforge.data.preprocessing import preprocessing
-
-values = Tensor([[1], [2], [3], [4]])
-normalized, mean, std = preprocessing.normalize(values.data)
-print(normalized)
-
-restored = preprocessing.denormalize(normalized, mean, std)
-print(restored)
-```
-
 ### Build a neural-network-shaped model
 
 ```python
+from gradforge.autograd import StandardEngine
 from gradforge.training.layers import Linear, Sigmoid
 from gradforge.training.loss import BinaryCrossentropy
 from gradforge.training.models import Sequential
