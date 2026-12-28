@@ -26,6 +26,9 @@ gradforge/backend/backend.py
 gradforge/backend/backend_manager.py
 gradforge/backend/cupy_backend/cuda_backend.py
 gradforge/backend/numpy_backend/numpy_backend.py
+gradforge/classical/trees/__init__.py
+gradforge/classical/trees/split_criteria.py
+gradforge/classical/trees/realizes/gini_split.py
 gradforge/core/__init__.py
 gradforge/core/tensor.py
 gradforge/data/preprocessing/__init__.py
@@ -40,6 +43,7 @@ gradforge/tests/profiling_stats.py
 gradforge/tests/test_linear.py
 gradforge/tests/test_operation.py
 gradforge/tests/test_sigmoid.py
+gradforge/tests/test_tops.py
 gradforge/tests/test_trees.py
 gradforge/training/__init__.py
 gradforge/training/trainer.py
@@ -52,6 +56,7 @@ gradforge/training/layers/sigmoid.py
 gradforge/training/loss/__init__.py
 gradforge/training/loss/binary_ce.py
 gradforge/training/loss/loss.py
+gradforge/training/loss/mse.py
 gradforge/training/models/__init__.py
 gradforge/training/models/model.py
 gradforge/training/models/sequential.py
